@@ -101,7 +101,7 @@ class PanelMagnetTemplate(Template):
             blue = blue + _text(label, x + 18, 176.5, 9, max_width=28)
         white = strip + lcd + buttons
 
-        logo = _logo_shapes(62, 18.5, 76)
+        logo = _logo_shapes(57, 16.2, 86)  # as large as the strip allows: keeps METERS printable
         blue = blue + logo["blue"]
         green = logo["green"]
 

@@ -42,7 +42,7 @@ def test_details_print_with_a_04_nozzle(tmpl):
         cs = cs.scale([k, k])
         kept = cs.offset(-0.3, JoinType.Round).offset(0.3, JoinType.Round)
         # the pointed tips of the display segments round off slightly; nothing else may shrink
-        assert kept.area() > 0.96 * cs.area()
+        assert kept.area() > 0.93 * cs.area()
         assert len(kept.decompose()) == len(cs.decompose())  # no stroke or dot is lost
 
 

@@ -70,27 +70,37 @@ def _logo_shapes(units_x, units_y, units_w):
     return out
 
 
-def _text(s, cx, baseline, height):
-    """Outline of text, centred on cx, in canvas units (y down)."""
+def _text(s, cx, baseline, height, font_file=None, max_width=None):
+    """Outline of text, centred on cx, in canvas units (y down).
+
+    `font_file` is a .ttf/.otf path; without it a heavy system font is used. The text is
+    `height` tall unless that would make it wider than `max_width`.
+    """
+    import logging
+
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import TextPath
 
-    import logging
-
     logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
-    for family in ("Inter Black", "Arial Black", "DejaVu Sans"):
-        prop = FontProperties(family=family, weight="bold")
-        try:
-            path = TextPath((0, 0), s, size=100, prop=prop)
-            break
-        except Exception:  # font missing: try the next one
-            continue
-    polys = path.to_polygons()
+    if font_file:
+        path = TextPath((0, 0), s, size=100, prop=FontProperties(fname=str(font_file)))
+    else:
+        for family in ("Inter Black", "Arial Black", "DejaVu Sans"):
+            try:
+                path = TextPath((0, 0), s, size=100, prop=FontProperties(family=family, weight="bold"))
+                break
+            except Exception:  # font missing: try the next one
+                continue
+    polys = [p for p in path.to_polygons() if len(p) >= 3]
     pts = np.vstack(polys)
     x0, x1 = pts[:, 0].min(), pts[:, 0].max()
-    cap = pts[:, 1].max()
-    k = height / cap
-    return _cs([np.column_stack([cx + (p[:, 0] - (x0 + x1) / 2) * k, baseline - p[:, 1] * k]) for p in polys])
+    y0, y1 = pts[:, 1].min(), pts[:, 1].max()
+    k = height / (y1 - y0)
+    if max_width:
+        k = min(k, max_width / (x1 - x0))
+    rings = [np.column_stack([cx + (p[:, 0] - (x0 + x1) / 2) * k, baseline - (p[:, 1] - y0) * k]) for p in polys]
+    # Fonts use non-zero winding (overlapping strokes must not punch holes).
+    return CrossSection(rings, FillRule.NonZero)
 
 
 def _arc_band(cx, cy, r, a0, a1, w) -> CrossSection:
@@ -122,6 +132,7 @@ def _arrow(x0, y0, x1, y1, w, head=2.2) -> CrossSection:
 class DialMagnetTemplate(Template):
     name = "Serve Meters dial magnet"
     single_object = True  # one object, one part per colour
+    number_font: str | None = None  # path to a .ttf/.otf for the branch number (None = heavy sans)
     description = (
         "Round fridge magnet in Serve colours: meter face with the Serve Meters logo, a gauge, "
         "the green arrow as the needle and the branch number. Each colour is its own part."
@@ -155,7 +166,7 @@ class DialMagnetTemplate(Template):
                 blue = blue + _stadium(cx + 58 * math.cos(ar), cy - 58 * math.sin(ar),
                                        cx + 66 * math.cos(ar), cy - 66 * math.sin(ar), 3.2)
         blue = blue + CrossSection.circle(7, 40).translate([cx, cy])  # needle hub, at the centre of the gauge
-        blue = blue + _text(str(int(v["branch"])), 100, 171, 27)
+        blue = blue + _text(str(int(v["branch"])), 100, 171, 27, self.number_font, max_width=92)
         green = logo["green"] + _arc_band(cx, cy, 70, 40, -20, 7)
         green = green + _arrow(cx, cy, cx + 40, cy - 28, 5.2)  # starts at the hub centre
         green = green - blue  # where they touch (ticks over the arc, the hub over the needle), blue wins

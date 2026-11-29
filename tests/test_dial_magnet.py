@@ -74,7 +74,7 @@ def test_details_print_with_a_04_nozzle(tmpl):
 
 
 def test_trademark_left_off(tmpl):
-    blue, green = tmpl.artwork(tmpl.defaults())
+    blue, green = tmpl.artwork(tmpl.defaults() | {"branch": 505})
     # The TM was at logo pixels x 412-437, y 31-44; the logo is drawn at x=58, y=44, 84 units wide.
     s = 84 / 438
     tm_zone = blue ^ __import__("manifold3d").CrossSection.square([25 * s, 13 * s]).translate(
@@ -82,10 +82,16 @@ def test_trademark_left_off(tmpl):
     assert tm_zone.area() == pytest.approx(0, abs=0.01)
 
 
-def test_branch_number_changes(tmpl):
-    a = tmpl.artwork(tmpl.defaults())[0].area()
-    b = tmpl.artwork(tmpl.defaults() | {"branch": 111})[0].area()
-    assert a != pytest.approx(b, rel=0.01)
+def test_no_number_by_default_and_optional_number(tmpl):
+    from manifold3d import CrossSection
+
+    below_gauge = CrossSection.square([120, 34]).translate([40, 142])  # where the number goes
+    none = tmpl.artwork(tmpl.defaults())[0]
+    assert (none ^ below_gauge).area() == pytest.approx(0, abs=0.01)
+    a = tmpl.artwork(tmpl.defaults() | {"branch": 505})[0]
+    b = tmpl.artwork(tmpl.defaults() | {"branch": 111})[0]
+    assert (a ^ below_gauge).area() > 100
+    assert a.area() != pytest.approx(b.area(), rel=0.01)
 
 
 def test_exports_one_object_with_coloured_parts(tmpl, result, tmp_path):

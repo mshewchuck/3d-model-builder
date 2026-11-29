@@ -136,13 +136,13 @@ class DialMagnetTemplate(Template):
     number_font: str | None = str(LOGO_PNG.parent / "RacingSansOne-Regular.ttf")
     description = (
         "Round fridge magnet in Serve colours: meter face with the Serve Meters logo, a gauge, "
-        "the green arrow as the needle and the branch number. Each colour is its own part."
+        "the green arrow as the needle and an optional branch number. Each colour is its own part."
     )
     params = [
         Param("diameter", "Magnet diameter", 80, 50, 150,
               help="80 mm or more keeps the logo's thinnest lettering at least 0.6 mm wide, so a 0.4 mm nozzle prints it cleanly."),
-        Param("branch", "Branch number", 505, 0, 9999, unit="",
-              help="The number printed on the face."),
+        Param("branch", "Branch number (0 = none)", 0, 0, 9999, unit="",
+              help="A number printed under the gauge, such as 505. 0 leaves it off."),
         Param("magnet_d", "Magnet diameter (disc)", 12, 3, 40,
               help="The round magnets you'll glue in. 12 x 3 mm is a common size."),
         Param("magnet_t", "Magnet thickness", 3, 1, 10),
@@ -158,8 +158,10 @@ class DialMagnetTemplate(Template):
 
     def artwork(self, v):
         """2D artwork in canvas units (200 x 200, y down): blue and green detail shapes."""
-        logo = _logo_shapes(58, 44, 84)
-        cx, cy = 100.0, 112.0
+        number = int(v["branch"])
+        dy = 0.0 if number else 5.0  # with no number, sit the logo and gauge a little lower to centre them
+        logo = _logo_shapes(58, 44 + dy, 84)
+        cx, cy = 100.0, 112.0 + dy
         blue = logo["blue"]
         for a0, a1 in ((200, 150), (30, -20)):  # gauge ticks on the sides, clear of the logo
             for a in np.linspace(a0, a1, 3):
@@ -167,7 +169,8 @@ class DialMagnetTemplate(Template):
                 blue = blue + _stadium(cx + 58 * math.cos(ar), cy - 58 * math.sin(ar),
                                        cx + 66 * math.cos(ar), cy - 66 * math.sin(ar), 3.2)
         blue = blue + CrossSection.circle(7, 40).translate([cx, cy])  # needle hub, at the centre of the gauge
-        blue = blue + _text(str(int(v["branch"])), 100, 171, 27, self.number_font, max_width=92)
+        if number:
+            blue = blue + _text(str(number), 100, 171, 27, self.number_font, max_width=92)
         green = logo["green"] + _arc_band(cx, cy, 70, 40, -20, 7)
         green = green + _arrow(cx, cy, cx + 40, cy - 28, 5.2)  # starts at the hub centre
         green = green - blue  # where they touch (ticks over the arc, the hub over the needle), blue wins

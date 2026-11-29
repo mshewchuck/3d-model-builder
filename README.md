@@ -69,8 +69,9 @@ identical halves.
 
 This is a round fridge magnet in Serve colours (blue `#0054A5`, green `#72BF44`). It has a meter
 face with the Serve Meters logo, a gauge with a green arc, the logo's rising arrow as the
-needle, and the branch number (505 by default) in Racing Sans One, a slanted font that
-echoes the logo. The font is bundled under the SIL Open Font Licence.
+needle. A branch number under the gauge is optional and off by default. Set "Branch number"
+to 505, for example, and it prints in Racing Sans One, a slanted font that echoes the logo. The
+font is bundled under the SIL Open Font Licence.
 
 - **One object, four parts:** the blue body and rim, the white face, the blue details and
   the green details. In Bambu Studio, set each part to its filament and print face up with

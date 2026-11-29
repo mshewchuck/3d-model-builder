@@ -132,7 +132,8 @@ def _arrow(x0, y0, x1, y1, w, head=2.2) -> CrossSection:
 class DialMagnetTemplate(Template):
     name = "Serve Meters dial magnet"
     single_object = True  # one object, one part per colour
-    number_font: str | None = None  # path to a .ttf/.otf for the branch number (None = heavy sans)
+    # Font for the branch number: Racing Sans One (open licence, bundled), slanted like the logo.
+    number_font: str | None = str(LOGO_PNG.parent / "RacingSansOne-Regular.ttf")
     description = (
         "Round fridge magnet in Serve colours: meter face with the Serve Meters logo, a gauge, "
         "the green arrow as the needle and the branch number. Each colour is its own part."

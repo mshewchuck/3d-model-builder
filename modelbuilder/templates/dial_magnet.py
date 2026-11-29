@@ -154,10 +154,10 @@ class DialMagnetTemplate(Template):
                 ar = math.radians(a)
                 blue = blue + _stadium(cx + 58 * math.cos(ar), cy - 58 * math.sin(ar),
                                        cx + 66 * math.cos(ar), cy - 66 * math.sin(ar), 3.2)
-        blue = blue + CrossSection.circle(7, 40).translate([cx, cy - 4])  # needle hub
+        blue = blue + CrossSection.circle(7, 40).translate([cx, cy])  # needle hub, at the centre of the gauge
         blue = blue + _text(str(int(v["branch"])), 100, 171, 27)
         green = logo["green"] + _arc_band(cx, cy, 70, 40, -20, 7)
-        green = green + _arrow(100, 116, 140, 88, 5.2)
+        green = green + _arrow(cx, cy, cx + 40, cy - 28, 5.2)  # starts at the hub centre
         green = green - blue  # where they touch (ticks over the arc, the hub over the needle), blue wins
         return blue, green
 

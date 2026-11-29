@@ -85,6 +85,20 @@ font is bundled under the SIL Open Font Licence.
 - **Logo:** traced from `modelbuilder/assets/serve_meters_logo.png`, without the ™, which
   would be too small to print. A vector logo (SVG or PDF) would give even crisper edges.
 
+## Template: Serve Meters panel meter magnet
+
+A square fridge magnet styled after a multifunction panel power meter, in Serve colours.
+
+- **Front:** a logo strip at the top, then an LCD with a 10-segment load bar and three rows
+  of seven-segment readings (U in V, I in A, P in kW), and four buttons along the bottom
+  (H, P, E, V/A).
+- **Readings:** the three values and the number of lit load-bar segments are settings, so
+  you can put your own numbers on the display.
+- **Build:** the same as the dial magnet. It's one object with four colour parts: a blue
+  body, flush white inlays, and blue and green details standing 0.4 mm proud. Print it face
+  up with supports off.
+- **Magnets:** 1 to 4 disc magnets in pockets in the back (12 × 3 mm by default).
+
 ## Template: Simple flat tray
 
 The lighter alternative is one flat tray: a thin floor with low side rails and a back stop.
